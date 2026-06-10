@@ -1,9 +1,24 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+from app.api.auth import router as auth_router
 
+from app.core.database import Base
+from app.core.database import engine
+
+Base.metadata.create_all(bind=engine)
 
 app = FastAPI(title="Ecommerce AI Backend")
 
+origins = [
+    "http://localhost:5173",
+]
 
-@app.get("/")
-def read_root():
-    return {"message": "Ecommerce AI Backend is running"}
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(auth_router)
